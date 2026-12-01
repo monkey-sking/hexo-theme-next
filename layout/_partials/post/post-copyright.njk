@@ -6,10 +6,10 @@
   <li class="post-copyright-author">
     {%- if page.author %}
       <strong>{{ __('post.copyright.post_author') + __('symbol.colon') }} </strong>
-      {{- page.author }}
+      {{- next_url('/about/', page.author, {title: __('post.copyright.post_author') ~ ' ' ~ page.author}) }}
     {%- elif author %}
       <strong>{{ __('post.copyright.author') + __('symbol.colon') }} </strong>
-      {{- author }}
+      {{- next_url('/about/', author, {title: __('post.copyright.author') ~ ' ' ~ author}) }}
     {%- endif %}
   </li>
   <li class="post-copyright-link">

@@ -1,19 +1,49 @@
 {%- if theme.open_graph.enable %}
-  {%- if theme.open_graph.options %}
-    {{ open_graph(theme.open_graph.options) }}
-  {%- else %}
+  {%- if page.description or page.layout === 'post' or page.excerpt %}
     {{ open_graph() }}
+  {%- elif page.tag %}
+    {%- set tagDesc = '标签「' + page.tag + '」下的全部文章，按主题浏览' + title + '的技术与思考记录。' %}
+    {%- if page.current > 1 %}{% set tagDesc = tagDesc + '（第 ' + page.current + ' 页）' %}{% endif %}
+    {{ open_graph({description: tagDesc}) }}
+  {%- elif page.category %}
+    {%- set catParts = page.path.split('/') %}
+    {%- set catLabel = page.category %}
+    {%- if catParts.length > 3 %}{% set catLabel = catParts[1] + ' / ' + page.category %}{% endif %}
+    {%- set catDesc = '分类「' + catLabel + '」下的全部文章，按主题浏览' + title + '的技术与思考记录。' %}
+    {%- if page.current > 1 %}{% set catDesc = catDesc + '（第 ' + page.current + ' 页）' %}{% endif %}
+    {{ open_graph({description: catDesc}) }}
+  {%- elif page.archive and page.year %}
+    {%- set arcMonth = '' %}
+    {%- if page.month %}{% set arcMonth = ' ' + page.month + ' 月' %}{% endif %}
+    {%- set arcDesc = page.year + ' 年' + arcMonth + '的归档，共 ' + page.posts.length + ' 篇：' + title + '的游戏开发、技术工具与哲思随笔。' %}
+    {%- if page.current > 1 %}{% set arcDesc = arcDesc + '（第 ' + page.current + ' 页）' %}{% endif %}
+    {{ open_graph({description: arcDesc}) }}
+  {%- elif page.archive %}
+    {%- set allArcDesc = '按年份浏览' + title + '的全部 ' + site.posts.length + ' 篇文章，含游戏开发、技术工具与哲思随笔。' %}
+    {%- if page.current > 1 %}{% set allArcDesc = allArcDesc + '（第 ' + page.current + ' 页）' %}{% endif %}
+    {{ open_graph({description: allArcDesc}) }}
+  {%- elif page.current and page.current > 1 %}
+    {{ open_graph({description: title + '第 ' + page.current + ' 页：更早的文章列表，继续按时间往回翻。'}) }}
+  {%- else %}
+    {%- if page.type === 'categories' %}
+      {%- set fallbackDesc = '按主题浏览' + title + '的全部文章分类，聚焦游戏开发、AI 工具与哲思随笔。' %}
+    {%- elif page.type === 'tags' %}
+      {%- set fallbackDesc = '按标签浏览' + title + '的全部文章，快速找到同一主题下的技术笔记与思考。' %}
+    {%- else %}
+      {%- set fallbackDesc = config.description %}
+    {%- endif %}
+    {{ open_graph({description: fallbackDesc}) }}
   {%- endif %}
 {%- endif %}
 
 {# https://github.com/theme-next/hexo-theme-next/issues/866 #}
 {%- set canonical = url | replace(r/index\.html$/, '') %}
-{%- if not config.permalink.endsWith('.html') %}
+{%- if canonical == url %}
   {%- set canonical = canonical | replace(r/\.html$/, '') %}
 {%- endif %}
 <link rel="canonical" href="{{ canonical }}">
 {%- if page.noindex %}
-<meta name="robots" content="noindex">
+<meta name="robots" content="noindex, follow">
 {%- endif %}
 {# Exports some front-matter variables to Front-End #}
 {# https://hexo.io/docs/variables.html #}

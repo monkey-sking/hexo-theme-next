@@ -2,7 +2,10 @@
 {% import '_macro/post-collapse.njk' as post_template with context %}
 {% import '_macro/sidebar.njk' as sidebar_template with context %}
 
-{% block title %}{{ __('title.category') }}: {{ page.category }} | {{ title }}{% endblock %}
+{%- set catParts = page.path.split('/') %}
+{%- set catLabel = page.category %}
+{%- if catParts.length > 3 %}{% set catLabel = catParts[1] + ' / ' + page.category %}{% endif %}
+{% block title %}{{ __('title.category') }}: {{ catLabel }}{% if page.current > 1 %} - 第 {{ page.current }} 页{% endif %} | {{ title }}{% endblock %}
 
 {% block class %}category posts-collapse{% endblock %}
 
@@ -15,7 +18,7 @@
     <div class="post-content">
       <div class="collection-title">
         <h1 class="collection-header">
-          {{- page.category }}
+          {{- catLabel }}
           <small>{{ __('title.category') }}</small>
         </h1>
       </div>

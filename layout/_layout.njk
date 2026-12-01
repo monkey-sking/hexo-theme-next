@@ -3,6 +3,66 @@
 <head>
   {{ partial('_partials/head/head.njk', {}, {cache: theme.cache.enable}) }}
   {%- include '_partials/head/head-unique.njk' -%}
+  {%- if page.layout === 'post' %}
+  {%- set jlTitle = page.title or '' %}
+  {%- set jlMod = page.updated or page.date %}
+  {%- set jlUrl = config.url + '/' + page.path %}
+  {%- set jlUrlStripped = jlUrl | replace(r/index\.html$/, '') %}
+  {%- if jlUrlStripped == jlUrl %}
+    {%- set jlUrlStripped = jlUrlStripped | replace(r/\.html$/, '') %}
+  {%- endif %}
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "headline": {{ jlTitle | dump | safe }},
+    "description": {{ (page.description or '') | dump | safe }},
+    "datePublished": {{ moment(page.date).format() | dump | safe }},
+    "dateModified": {{ moment(jlMod).format() | dump | safe }},
+    "inLanguage": "zh-CN",
+    "author": {
+      "@type": "Person",
+      "name": {{ author | dump | safe }},
+      "alternateName": "上岸的鱼",
+      "url": {{ (config.url + '/about/') | dump | safe }},
+      "sameAs": [
+        "https://github.com/monkey-sking",
+        "https://x.com/168888888888888",
+        "https://i.7caifei.com/"
+      ]
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "ProcessZero",
+      "url": "https://www.7caifei.com/"
+    },
+    "mainEntityOfPage": {
+      "@type": "WebPage",
+      "@id": {{ jlUrlStripped | dump | safe }}
+    }
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {
+        "@type": "ListItem",
+        "position": 1,
+        "name": {{ config.title | dump | safe }},
+        "item": {{ (config.url + '/') | dump | safe }}
+      },
+      {
+        "@type": "ListItem",
+        "position": 2,
+        "name": {{ jlTitle | dump | safe }},
+        "item": {{ jlUrlStripped | dump | safe }}
+      }
+    ]
+  }
+  </script>
+  {%- endif %}
   <title>{% block title %}{% endblock %}</title>
   {{ partial('_third-party/analytics/index.njk', {}, {cache: theme.cache.enable}) }}
   {{ partial('_scripts/index.njk', {}, {cache: theme.cache.enable}) }}

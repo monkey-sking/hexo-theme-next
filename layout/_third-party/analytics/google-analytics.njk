@@ -1,6 +1,13 @@
 {%- if theme.google_analytics.tracking_id %}
   {%- if not theme.google_analytics.only_pageview %}
-    <script async src="https://www.googletagmanager.com/gtag/js?id={{ theme.google_analytics.tracking_id }}"></script>
+    <script>
+      if (location.hostname === '{{ next_config().hostname }}') {
+        var gaScript = document.createElement("script");
+        gaScript.src = "https://www.googletagmanager.com/gtag/js?id={{ theme.google_analytics.tracking_id }}";
+        gaScript.async = true;
+        document.head.appendChild(gaScript);
+      }
+    </script>
   {%- endif %}
   {{ next_data('google_analytics', theme.google_analytics) }}
   {{ next_js('third-party/analytics/google-analytics.js') }}
